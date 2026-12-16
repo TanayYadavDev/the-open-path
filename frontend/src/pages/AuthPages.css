@@ -14,6 +14,7 @@
   --auth-input-bg: rgba(255, 255, 255, 0.04);
   --auth-input-border: rgba(255, 255, 255, 0.12);
   --auth-focus-ring: rgba(168, 199, 250, 0.25);
+  --auth-focus-ring-strong: rgba(168, 199, 250, 0.55);
   --auth-divider: rgba(255, 255, 255, 0.12);
   --auth-secondary-border: rgba(255, 255, 255, 0.16);
   --auth-secondary-hover: rgba(255, 255, 255, 0.08);
@@ -44,10 +45,10 @@
 
 .auth-logo {
   display: block;
-  height: 56px;
+  height: 84px;
   width: auto;
   margin: 0 auto 20px;
-  border-radius: 14px;
+  border-radius: 18px;
 }
 
 .auth-title {
@@ -213,19 +214,29 @@
   border: 1px solid var(--auth-input-border);
   border-radius: 12px;
   background-color: var(--auth-input-bg);
-  padding: 0 14px;
 }
 
 .auth-details__summary {
   min-height: 44px;
+  padding: 0 14px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--auth-label);
   list-style: none;
+}
+
+.auth-details__summary:focus {
+  outline: none;
+}
+
+.auth-details__summary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--auth-focus-ring-strong);
 }
 
 .auth-details__summary::-webkit-details-marker {
@@ -245,25 +256,35 @@
 .auth-details__list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 12px;
+  gap: 2px;
+  padding: 6px 14px 12px 30px;
 }
 
 .auth-checkbox {
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
+  min-height: 34px;
   cursor: pointer;
   font-size: 14px;
-  color: var(--auth-label);
+  color: var(--auth-muted);
 }
 
 .auth-checkbox input {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   accent-color: var(--auth-accent);
+  border-radius: 4px;
   flex-shrink: 0;
+}
+
+.auth-checkbox input:focus {
+  outline: none;
+}
+
+.auth-checkbox input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--auth-focus-ring-strong);
 }
 
 .auth-toggle {
