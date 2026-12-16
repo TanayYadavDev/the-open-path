@@ -27,7 +27,7 @@
 
 .ui-btn--primary {
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .ui-btn--primary:hover:not(:disabled) {
@@ -55,7 +55,7 @@
 
 .ui-btn--danger {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-on-primary);
 }
 
 .ui-btn--danger:hover:not(:disabled) {

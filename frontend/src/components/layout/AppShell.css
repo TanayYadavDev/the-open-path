@@ -2,8 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-header);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-on-header) 12%, transparent);
   box-shadow: var(--shadow-sm);
 }
 
@@ -23,7 +23,7 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap-target);
-  color: var(--color-text);
+  color: var(--color-on-header);
   font-weight: 700;
   font-size: var(--text-lg);
   text-decoration: none;
@@ -39,7 +39,7 @@
   height: 32px;
   border-radius: var(--radius-control);
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -59,7 +59,7 @@
   min-height: var(--tap-target);
   padding: 0 var(--space-3);
   border-radius: var(--radius-control);
-  color: var(--color-text-muted);
+  color: color-mix(in srgb, var(--color-on-header) 80%, transparent);
   font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
@@ -67,14 +67,14 @@
 }
 
 .topbar__link:hover {
-  background-color: var(--color-surface-subtle);
-  color: var(--color-text);
+  background-color: color-mix(in srgb, var(--color-on-header) 12%, transparent);
+  color: var(--color-on-header);
   text-decoration: none;
 }
 
 .topbar__link--active {
-  background-color: var(--color-primary-soft);
-  color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
 .topbar__actions {
@@ -90,7 +90,7 @@
   gap: var(--space-2);
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--color-on-header);
 }
 
 /* Mobile bottom navigation */
@@ -116,7 +116,7 @@
     height: var(--bottombar-height);
     background-color: var(--color-surface);
     border-top: 1px solid var(--color-border);
-    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06);
+    box-shadow: var(--shadow-bottombar);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;

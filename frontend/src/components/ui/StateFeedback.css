@@ -13,7 +13,7 @@
 
 .ui-state--error {
   border-style: solid;
-  border-color: #fca5a5;
+  border-color: var(--color-danger-border);
   background-color: var(--color-danger-bg);
 }
 

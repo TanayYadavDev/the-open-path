@@ -1,28 +1,41 @@
 :root {
-  /* Colors */
-  --color-bg: #faf9f6;
+  /* Core palette tokens */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-bg: #f1f5f9;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f1f5f9;
-  --color-primary: #0f766e;
-  --color-primary-hover: #115e59;
-  --color-primary-soft: #f0fdfa;
-  --color-primary-border: #99f6e4;
-  --color-text: #1e293b;
+  --color-header: #0f172a;
+  --color-text: #0f172a;
   --color-text-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-border-strong: #cbd5e1;
-
-  /* Status colors */
-  --color-pending: #d97706;
-  --color-pending-bg: #fef3c7;
-  --color-pending-text: #92400e;
-  --color-resolved: #15803d;
-  --color-resolved-bg: #dcfce7;
-  --color-resolved-text: #166534;
+  --color-border: #cbd5e1;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
   --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
-  --color-danger-bg: #fee2e2;
-  --color-danger-text: #991b1b;
+
+  /* Derived semantic tokens */
+  --color-on-primary: #ffffff;
+  --color-on-header: #ffffff;
+  --color-surface-subtle: var(--color-bg);
+  --color-border-strong: var(--color-border);
+  --color-primary-border: color-mix(in srgb, var(--color-primary) 30%, var(--color-surface));
+
+  --color-pending: var(--color-warning);
+  --color-pending-bg: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+  --color-pending-text: color-mix(in srgb, var(--color-warning) 65%, var(--color-text));
+  --color-pending-border: color-mix(in srgb, var(--color-warning) 35%, var(--color-surface));
+
+  --color-resolved: var(--color-success);
+  --color-resolved-bg: color-mix(in srgb, var(--color-success) 14%, var(--color-surface));
+  --color-resolved-text: color-mix(in srgb, var(--color-success) 65%, var(--color-text));
+  --color-resolved-border: color-mix(in srgb, var(--color-success) 35%, var(--color-surface));
+
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+  --color-danger-bg: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface));
+  --color-danger-text: color-mix(in srgb, var(--color-danger) 70%, var(--color-text));
+  --color-danger-border: color-mix(in srgb, var(--color-danger) 35%, var(--color-surface));
+
+  --color-overlay: color-mix(in srgb, var(--color-header) 55%, transparent);
 
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -45,11 +58,12 @@
   --space-12: 48px;
 
   /* Radii & Shadows */
-  --radius-card: 12px;
+  --radius-card: 16px;
   --radius-control: 8px;
   --radius-pill: 9999px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--color-text) 6%, transparent);
+  --shadow-md: 0 4px 12px color-mix(in srgb, var(--color-text) 9%, transparent);
+  --shadow-bottombar: 0 -2px 8px color-mix(in srgb, var(--color-text) 6%, transparent);
 
   /* Layout */
   --max-width: 1200px;

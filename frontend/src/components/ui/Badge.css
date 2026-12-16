@@ -26,17 +26,17 @@
 .ui-badge--pending {
   background-color: var(--color-pending-bg);
   color: var(--color-pending-text);
-  border-color: #fcd34d;
+  border-color: var(--color-pending-border);
 }
 
 .ui-badge--resolved {
   background-color: var(--color-resolved-bg);
   color: var(--color-resolved-text);
-  border-color: #86efac;
+  border-color: var(--color-resolved-border);
 }
 
 .ui-badge--danger {
   background-color: var(--color-danger-bg);
   color: var(--color-danger-text);
-  border-color: #fca5a5;
+  border-color: var(--color-danger-border);
 }
