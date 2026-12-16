@@ -64,9 +64,11 @@ export function LoginPage() {
   return (
     <div className="auth-page">
       <main className="auth-card">
-        <div className="auth-logo" aria-hidden="true">
-          OP
-        </div>
+        <img
+          src="/logo.png"
+          alt="The Open Path logo"
+          className="auth-logo"
+        />
 
         <h1 className="auth-title">Welcome to The Open Path</h1>
         <p className="auth-tagline">Accessible Campus Navigation</p>

@@ -30,9 +30,12 @@ export function AppShell() {
       <header className="topbar">
         <div className="topbar__inner">
           <Link to="/" className="topbar__brand" aria-label="The Open Path home">
-            <span className="topbar__mark" aria-hidden="true">
-              OP
-            </span>
+            <img
+              src="/logo.png"
+              alt=""
+              className="topbar__logo"
+              aria-hidden="true"
+            />
             <span>The Open Path</span>
           </Link>
 

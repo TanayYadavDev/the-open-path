@@ -4,8 +4,6 @@
   --auth-card: #161b22;
   --auth-card-border: rgba(255, 255, 255, 0.08);
   --auth-card-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
-  --auth-logo-start: #2563eb;
-  --auth-logo-end: #9333ea;
   --auth-text: #ffffff;
   --auth-label: #c9d1d9;
   --auth-muted: #9aa4b2;
@@ -45,18 +43,11 @@
 }
 
 .auth-logo {
-  width: 48px;
-  height: 48px;
+  display: block;
+  height: 56px;
+  width: auto;
   margin: 0 auto 20px;
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--auth-logo-start), var(--auth-logo-end));
-  color: var(--auth-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 .auth-title {
