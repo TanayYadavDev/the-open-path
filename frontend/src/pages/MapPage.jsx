@@ -61,6 +61,21 @@ const formatCategory = (category) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
 
+const renderHighlightedName = (name, query) => {
+  const matchIndex = name.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+  if (matchIndex < 0) return name;
+
+  return (
+    <>
+      {name.slice(0, matchIndex)}
+      <mark className="dashboard-search-match">
+        {name.slice(matchIndex, matchIndex + query.length)}
+      </mark>
+      {name.slice(matchIndex + query.length)}
+    </>
+  );
+};
+
 const formatDate = (date) => {
   if (!date) return 'Date unavailable';
   const parsedDate = new Date(date);
@@ -218,6 +233,8 @@ export function MapPage() {
   const [obstacleError, setObstacleError] = useState('');
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [highlightedResult, setHighlightedResult] = useState(-1);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [obstaclesOpen, setObstaclesOpen] = useState(false);
@@ -245,6 +262,7 @@ export function MapPage() {
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState('');
   const [routeInfo, setRouteInfo] = useState(null);
+  const searchWrapRef = useRef(null);
   const obstaclesButtonRef = useRef(null);
   const reportButtonRef = useRef(null);
   const closeObstaclesDialog = useCallback(() => setObstaclesOpen(false), []);
@@ -268,6 +286,24 @@ export function MapPage() {
     window.addEventListener('keydown', handlePickEscape);
     return () => window.removeEventListener('keydown', handlePickEscape);
   }, [pickOnMap]);
+
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      if (!searchWrapRef.current?.contains(event.target)) setSearchOpen(false);
+    };
+    const handleSearchEscape = (event) => {
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    window.addEventListener('keydown', handleSearchEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+      window.removeEventListener('keydown', handleSearchEscape);
+    };
+  }, [searchOpen]);
 
   useEffect(() => {
     let active = true;
@@ -306,16 +342,64 @@ export function MapPage() {
   }, []);
 
   const visibleLocations = useMemo(() => {
+    return locations.filter((location) => category === 'all' || location.category === category);
+  }, [category, locations]);
+
+  const searchResults = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return locations.filter((location) => {
-      const categoryMatches = category === 'all' || location.category === category;
-      const searchMatches =
-        !query ||
-        location.name?.toLocaleLowerCase().includes(query) ||
-        formatCategory(location.category).toLocaleLowerCase().includes(query);
-      return categoryMatches && searchMatches;
-    });
+    if (!query) return [];
+
+    return locations
+      .filter((location) => category === 'all' || location.category === category)
+      .filter(
+        (location) =>
+          location.name?.toLocaleLowerCase().includes(query) ||
+          formatCategory(location.category).toLocaleLowerCase().includes(query)
+      )
+      .sort((first, second) => {
+        const firstStartsWith = first.name?.toLocaleLowerCase().startsWith(query) ? 1 : 0;
+        const secondStartsWith = second.name?.toLocaleLowerCase().startsWith(query) ? 1 : 0;
+        return secondStartsWith - firstStartsWith;
+      });
   }, [category, locations, search]);
+
+  const activeCategoryLabel =
+    LOCATION_CATEGORIES.find((item) => item.value === category)?.label || 'All Locations';
+
+  useEffect(() => {
+    setHighlightedResult(-1);
+  }, [category, search]);
+
+  const selectSearchResult = (location) => {
+    setSelectedLocation(location);
+    setSearchOpen(false);
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape' && searchOpen) {
+      event.preventDefault();
+      setSearchOpen(false);
+    } else if (event.key === 'ArrowDown' && search.trim()) {
+      event.preventDefault();
+      setSearchOpen(true);
+      if (searchResults.length) {
+        setHighlightedResult((current) => (current + 1) % searchResults.length);
+      }
+    } else if (event.key === 'ArrowUp' && search.trim()) {
+      event.preventDefault();
+      setSearchOpen(true);
+      if (searchResults.length) {
+        setHighlightedResult(
+          (current) => (current <= 0 ? searchResults.length - 1 : current - 1)
+        );
+      }
+    } else if (event.key === 'Enter' && searchOpen && searchResults.length) {
+      event.preventDefault();
+      selectSearchResult(
+        highlightedResult >= 0 ? searchResults[highlightedResult] : searchResults[0]
+      );
+    }
+  };
 
   const filteredObstacles = useMemo(
     () =>
@@ -526,110 +610,179 @@ export function MapPage() {
 
   return (
     <div className="dashboard">
-      <aside className="dashboard-sidebar" aria-label="Campus locations and filters">
-        <div className="dashboard-sidebar__intro">
-          <p className="dashboard-eyebrow">MNNIT ALLAHABAD</p>
-          <h1>Explore Campus</h1>
-          <p>Find places and discover your campus.</p>
-        </div>
-
-        <label className="dashboard-search-label" htmlFor="location-search">Search campus locations...</label>
-        <div className="dashboard-search">
-          <span aria-hidden="true">⌕</span>
-          <input
-            id="location-search"
-            type="search"
-            placeholder="Search campus locations..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Search campus locations"
-          />
-        </div>
-
-        <div className="dashboard-location-results" aria-live="polite">
-          {locationLoading ? (
-            <p className="dashboard-sidebar-message">Loading locations…</p>
-          ) : locationError ? (
-            <div>
-              <p className="dashboard-inline-error" role="alert">{locationError}</p>
-              <Button variant="secondary" size="sm" onClick={retryLocations}>
-                Retry locations
-              </Button>
+      <aside
+        className="dashboard-sidebar"
+        aria-label="Campus locations and filters"
+        data-active-category={activeCategoryLabel}
+      >
+        <div className="dashboard-sidebar__content">
+          <div className="dashboard-sidebar__fixed">
+            <div className="dashboard-sidebar__intro">
+              <p className="dashboard-eyebrow">MNNIT ALLAHABAD</p>
+              <h1>Explore Campus</h1>
+              <p>Find places and discover your campus.</p>
             </div>
-          ) : visibleLocations.length === 0 ? (
-            <p className="dashboard-sidebar-message">No locations in this category yet</p>
-          ) : (
-            visibleLocations.map((location) => (
-              <button
-                type="button"
-                key={getId(location)}
-                className={`dashboard-location-result ${getId(selectedLocation) === getId(location) ? 'is-selected' : ''}`}
-                onClick={() => setSelectedLocation(location)}
-                aria-label={`Show ${location.name} location details`}
-              >
-                <span>{location.name}</span>
-                <small>{formatCategory(location.category)}</small>
-              </button>
-            ))
-          )}
-        </div>
 
-        <div className="dashboard-category-section">
-          <h2 className="dashboard-section-label">LOCATION CATEGORIES</h2>
-          <div className="dashboard-category-list" aria-label="Filter locations by category">
-            {LOCATION_CATEGORIES.map((item) => (
-              <button
-                key={item.value}
-                type="button"
-                className={`dashboard-category-button ${category === item.value ? 'is-active' : ''}`}
-                onClick={() => setCategory(item.value)}
-                aria-pressed={category === item.value}
+            <label className="dashboard-search-label" htmlFor="location-search">
+              Search campus locations...
+            </label>
+            <div className="dashboard-search-wrap" ref={searchWrapRef}>
+              <div className="dashboard-search">
+                <span aria-hidden="true">⌕</span>
+                <input
+                  id="location-search"
+                  type="search"
+                  placeholder="Search locations..."
+                  value={search}
+                  onChange={(event) => {
+                    const nextSearch = event.target.value;
+                    setSearch(nextSearch);
+                    setSearchOpen(Boolean(nextSearch.trim()));
+                    setHighlightedResult(-1);
+                  }}
+                  onFocus={() => {
+                    if (search.trim()) setSearchOpen(true);
+                  }}
+                  onKeyDown={handleSearchKeyDown}
+                  aria-label="Search campus locations"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={searchOpen && Boolean(search.trim())}
+                  aria-controls="location-search-results"
+                  aria-activedescendant={
+                    searchOpen && highlightedResult >= 0 && searchResults.length
+                      ? `location-search-result-${highlightedResult}`
+                      : undefined
+                  }
+                />
+              </div>
+              {searchOpen && search.trim() && (
+                <div
+                  className="dashboard-location-results"
+                  id="location-search-results"
+                  role="listbox"
+                  aria-label="Matching campus locations"
+                  aria-live="polite"
+                >
+                  {locationLoading ? (
+                    <p className="dashboard-sidebar-message" role="status">
+                      Loading locations…
+                    </p>
+                  ) : locationError ? (
+                    <div className="dashboard-search-error">
+                      <p className="dashboard-inline-error" role="alert">
+                        {locationError}
+                      </p>
+                      <Button variant="secondary" size="sm" onClick={retryLocations}>
+                        Retry locations
+                      </Button>
+                    </div>
+                  ) : searchResults.length === 0 ? (
+                    <p className="dashboard-sidebar-message">
+                      No locations match your search
+                    </p>
+                  ) : (
+                    searchResults.map((location, index) => (
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={highlightedResult === index}
+                        id={`location-search-result-${index}`}
+                        key={getId(location)}
+                        className={`dashboard-location-result ${highlightedResult === index ? 'is-highlighted' : ''}`}
+                        onMouseEnter={() => setHighlightedResult(index)}
+                        onClick={() => selectSearchResult(location)}
+                        aria-label={`Show ${location.name} location details`}
+                      >
+                        <span>
+                          {renderHighlightedName(location.name || '', search.trim())}
+                        </span>
+                        <small>{formatCategory(location.category)}</small>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="dashboard-sidebar__scroll">
+            <div className="dashboard-category-section">
+              <h2 className="dashboard-section-label">LOCATION CATEGORIES</h2>
+              <div className="dashboard-category-list" aria-label="Filter locations by category">
+                {LOCATION_CATEGORIES.map((item) => (
+                  <button
+                    key={item.value}
+                    type="button"
+                    className={`dashboard-category-button ${category === item.value ? 'is-active' : ''}`}
+                    onClick={() => setCategory(item.value)}
+                    aria-pressed={category === item.value}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {selectedLocation && (
+              <section
+                className="dashboard-location-details"
+                aria-labelledby="location-detail-heading"
               >
-                {item.label}
-              </button>
-            ))}
+                <div className="dashboard-detail-heading">
+                  <p className="dashboard-section-label">LOCATION DETAILS</p>
+                  <button
+                    type="button"
+                    className="dashboard-icon-button"
+                    onClick={() => setSelectedLocation(null)}
+                    aria-label="Close location details"
+                  >
+                    ×
+                  </button>
+                </div>
+                <h2 id="location-detail-heading">{selectedLocation.name}</h2>
+                <Badge variant="primary">{formatCategory(selectedLocation.category)}</Badge>
+                <p className="dashboard-location-details__description">
+                  {selectedLocation.description || 'No description provided.'}
+                </p>
+                <h3>Accessibility Information</h3>
+                <div className="dashboard-access-list">
+                  <AccessRow
+                    label="Wheelchair Accessible"
+                    value={selectedLocation.accessibility?.wheelchairAccessible}
+                  />
+                  <AccessRow label="Ramp Available" value={selectedLocation.accessibility?.hasRamp} />
+                  <AccessRow label="Lift Available" value={selectedLocation.accessibility?.hasLift} />
+                  <AccessRow
+                    label="Stairs Present"
+                    value={selectedLocation.accessibility?.hasStairs}
+                  />
+                </div>
+                <div className="dashboard-notes">
+                  <strong>Notes</strong>
+                  <p>
+                    {selectedLocation.accessibility?.notes || 'No accessibility notes provided.'}
+                  </p>
+                </div>
+              </section>
+            )}
+            {!selectedLocation && (
+              <p className="dashboard-sidebar-hint">
+                Search above or pick a category to explore locations.
+              </p>
+            )}
+
+            <aside className="dashboard-accessibility-promo">
+              <span aria-hidden="true">✦</span>
+              <div>
+                <h2>Accessibility First</h2>
+                <p>
+                  Our goal is to make campus navigation easier and more accessible for everyone.
+                </p>
+              </div>
+            </aside>
           </div>
         </div>
-
-        {selectedLocation && (
-          <section className="dashboard-location-details" aria-labelledby="location-detail-heading">
-            <div className="dashboard-detail-heading">
-              <p className="dashboard-section-label">LOCATION DETAILS</p>
-              <button
-                type="button"
-                className="dashboard-icon-button"
-                onClick={() => setSelectedLocation(null)}
-                aria-label="Close location details"
-              >
-                ×
-              </button>
-            </div>
-            <h2 id="location-detail-heading">{selectedLocation.name}</h2>
-            <Badge variant="primary">{formatCategory(selectedLocation.category)}</Badge>
-            <p className="dashboard-location-details__description">
-              {selectedLocation.description || 'No description provided.'}
-            </p>
-            <h3>Accessibility Information</h3>
-            <div className="dashboard-access-list">
-              <AccessRow label="Wheelchair Accessible" value={selectedLocation.accessibility?.wheelchairAccessible} />
-              <AccessRow label="Ramp Available" value={selectedLocation.accessibility?.hasRamp} />
-              <AccessRow label="Lift Available" value={selectedLocation.accessibility?.hasLift} />
-              <AccessRow label="Stairs Present" value={selectedLocation.accessibility?.hasStairs} />
-            </div>
-            <div className="dashboard-notes">
-              <strong>Notes</strong>
-              <p>{selectedLocation.accessibility?.notes || 'No accessibility notes provided.'}</p>
-            </div>
-          </section>
-        )}
-
-        <aside className="dashboard-accessibility-promo">
-          <span aria-hidden="true">✦</span>
-          <div>
-            <h2>Accessibility First</h2>
-            <p>Our goal is to make campus navigation easier and more accessible for everyone.</p>
-          </div>
-        </aside>
       </aside>
 
       <div className="dashboard-main">
